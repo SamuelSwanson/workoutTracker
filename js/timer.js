@@ -69,17 +69,21 @@ function getDom(){
 }
 
 // ── PUBLIC API ─────────────────────────────────────────────────
-window.openTimerModal=function(names){
+// opts.rounds (optional) pre-fills the rounds input, e.g. a superset's set count.
+window.openTimerModal=function(names,opts){
   getDom();
   _exNames=Array.isArray(names)&&names.length>0?names:[];
+  opts=opts||{};
 
   var src=document.getElementById('tmSource');
   if(_exNames.length>0){
-    if(src) src.textContent=_exNames.length+' exercises loaded from your lift';
-    // Pre-fill exercises count if timer is idle
+    if(src) src.textContent=_exNames.length+' exercises loaded: '+_exNames.join(' → ');
+    // Pre-fill exercises/rounds if timer is idle
     if(_phase==='idle'||_phase==='done'){
       var exInp=document.getElementById('tmExercises');
       if(exInp) exInp.value=_exNames.length;
+      var rndInp=document.getElementById('tmRounds');
+      if(rndInp&&opts.rounds>0) rndInp.value=opts.rounds;
     }
   } else {
     if(src) src.textContent='— manual mode —';
@@ -334,12 +338,17 @@ function tmFlashWork(){
   });
 }
 
-// ── SAFE ONCLICK HELPERS (avoids bracket-notation in HTML attrs on Android) ──
-window.tmOpenDayTimer=function(key){
-  openTimerModal((window._dayEx&&window._dayEx[key])||[]);
-};
-window.tmOpenSegTimer=function(key){
-  openTimerModal((window._liftEx&&window._liftEx[key])||[]);
+// ── HEADER BUTTON ──────────────────────────────────────────────
+// Pages build their header after this script loads, so app.js calls
+// this again once the shell exists. Safe to call more than once.
+window.tmMountHeaderButton=function(){
+  var stats=document.querySelector('.header-stats');
+  if(!stats||stats.querySelector('.timer-open-btn')) return;
+  var btn=document.createElement('button');
+  btn.className='timer-open-btn';
+  btn.innerHTML='⏱&nbsp;TIMER';
+  btn.onclick=function(){openTimerModal([]);};
+  stats.insertAdjacentElement('afterbegin',btn);
 };
 
 // ── INJECT PANEL + NAV BUTTON ──────────────────────────────────
@@ -423,16 +432,7 @@ window.tmOpenSegTimer=function(key){
   getDom();
   tmRenderIdle();
 
-  // Add ⏱ TIMER button to header-stats
-  var stats=document.querySelector('.header-stats');
-  if(stats){
-    var btn=document.createElement('button');
-    btn.className='timer-open-btn';
-    btn.innerHTML='⏱&nbsp;TIMER';
-    btn.onclick=function(){openTimerModal([]);};
-    stats.insertAdjacentElement('afterbegin',btn);
-  }
-
+  tmMountHeaderButton();
   window._timerLoaded=true;
 })();
 

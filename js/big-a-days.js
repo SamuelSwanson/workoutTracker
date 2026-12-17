@@ -431,3 +431,6 @@ function weekProgNote(w) {
     body: `${wNotes[bw] || ''} ${bNotes[blk]}`
   };
 }
+
+// 8 weeks: two 4-week phases, block A then B, deload in weeks 4 and 8.
+const BIG_A_SCHEDULE = makeSchedule({ totalWeeks:8, deloadWeeks:[4,8], block:getBlock8, blockWeek:blockWeek8 });
